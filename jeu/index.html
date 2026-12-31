@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Chirurgiens de garde</title>
-<meta name="claude:search" content="Jeu de fête coopératif en français pour 2 à 4 téléphones, dans le style d’un film en plasticine. Une équipe de chirurgie très mal préparée doit retirer un grille-pain du ventre d’un patient : l’un opère, les autres fournissent les outils, l’endorment et lisent un manuel mal traduit. On crée une partie, on donne le code de quatre lettres et on se parle fort.">
+<meta name="claude:search" content="Jeu coopératif en français pour 2 à 4 téléphones. Deux opérations : une appendicectomie fidèle à la vraie intervention (incision de McBurney, ligature, fermeture plan par plan, moniteurs d’anesthésie) ou une version pour rire. Chacun tient un poste : chirurgien, instrumentiste, anesthésiste, interne. On crée une partie, on donne le code de quatre lettres et on se parle fort.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#142224">
-<link rel="stylesheet" href="style.css?v=2"></head><body>
+<link rel="stylesheet" href="style.css?v=3"></head><body>
 <main id="titre" class="ecran">
  <div class="affiche"><span class="partage"><claude-share></claude-share></span></div>
- <div class="menu"><h1>Chirurgiens de garde</h1><p id="accroche">Il y a un grille-pain dans M. Tremblay. À vous de jouer.</p>
- <label for="nom">Ton nom de docteur</label><input id="nom" maxlength="16" autocomplete="off">
+ <div class="menu"><h1>Chirurgiens de garde</h1><p id="accroche">Une vraie opération, ou un grille-pain à retirer. Choisissez.</p>
+ <div id="choix"><p class="pt">Quelle opération ?</p><div class="deux"><button id="op_app" class="b on">Appendicectomie</button><button id="op_cla" class="b">Le grille-pain</button></div><p id="opdesc"></p></div><label for="nom">Ton nom de docteur</label><input id="nom" maxlength="16" autocomplete="off">
  <button id="creer" class="b r" disabled>Créer une partie</button>
  <div class="rang"><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Code de la partie"><button id="joindre" class="b v" disabled>Rejoindre</button></div>
  <button id="seul" class="b">M’entraîner seul</button><p id="etat" role="status">Connexion en cours…</p></div>
 </main>
-<main id="salon" class="ecran" hidden><div class="menu"><p>Code de la partie</p><div id="grandcode"></div><p id="consigne"></p><ul id="joueurs"></ul><ol class="regles"><li><b>Manuel</b> : lis l’étape à voix haute.</li><li><b>Outils</b> : lave l’outil et passe-le.</li><li><b>Chirurgien</b> : fais le geste sur la bonne cible.</li><li><b>Anesthésie</b> : garde l’aiguille dans le vert.</li></ol><p id="liaison"></p><button id="inviter" class="b v" hidden>Envoyer le lien</button><button id="partir" class="b r">Commencer l’opération</button><button id="quitter" class="b">Retour</button></div></main>
+<main id="salon" class="ecran" hidden><div class="menu"><p>Code de la partie</p><div id="grandcode"></div><p id="consigne"></p><ul id="joueurs"></ul><ol class="regles"><li><b>Manuel</b> : lis le temps à voix haute.</li><li><b>Outils</b> : passe l’instrument demandé.</li><li><b>Chirurgien</b> : fais le geste à l’endroit annoncé.</li><li><b>Anesthésie</b> : garde le patient endormi.</li></ol><p id="liaison"></p><button id="inviter" class="b v" hidden>Envoyer le lien</button><button id="partir" class="b r">Commencer l’opération</button><button id="quitter" class="b">Retour</button></div></main>
 <main id="jeu" class="ecran" hidden>
  <header><span><b id="nomposte"></b><small id="sous"></small></span><time id="temps">5:00</time></header>
  <section id="chir" class="poste"><div id="champ"><div id="ventre"></div><svg id="trace" viewBox="0 0 100 100"><polyline fill="none"/></svg><img id="outil" alt=""></div>
@@ -21,9 +21,21 @@
   <div class="deux"><button id="gaz" class="b r"><span>Gaz</span><small>tiens appuyé</small></button><button id="berce" class="b"><span>Berceuse</span><small>en rythme</small></button></div><button id="cafe" class="b v"><span>Café d’urgence</span></button></div>
   <div id="chanson" hidden><p>Chante pour vrai, et tape à chaque syllabe !</p><div id="paroles"></div><button id="syll" class="b j">Chante !</button><p id="juste"></p></div></section>
  <section id="inte" class="poste"><div id="manuel"><div class="feuille"><small id="folio"></small><p id="p1"></p><p id="p2">avec <i></i><b></b></p><div class="film"><i></i><svg viewBox="0 0 100 100"><ellipse/></svg></div></div></div><div class="bas deux"><button id="prec" class="b">Étape d’avant</button><button id="suiv" class="b">Étape d’après</button></div></section>
+
+ <section id="chir2" class="poste"><div id="champ2"><div id="plaie"><img class="f" alt=""><img class="v1" alt=""><img class="v2" alt=""><svg class="su" viewBox="0 0 100 100"><path/></svg></div><svg id="tr2" viewBox="0 0 100 100"><polyline fill="none"/></svg><img id="out2" alt=""></div>
+  <div class="bas"><div id="main2" class="fiche"><i></i><span><b></b><small></small></span></div></div></section>
+ <section id="inst2" class="poste"><div id="tray"></div><div id="comptoir" hidden><p>Compresses sorties du champ</p><div id="gazes"></div><div class="deux"><button id="c_ok" class="b v">Compte juste : 10</button><button id="c_no" class="b r">Il en manque une</button></div></div>
+  <div class="bas"><button id="passer2" class="b r"><span>Passer au chirurgien</span><small id="quoi2">choisis un instrument</small></button></div></section>
+ <section id="anes2" class="poste"><div id="moni"><canvas id="ecg2" width="720" height="150"></canvas><div id="chiffres"></div></div>
+  <div class="bas"><div class="glis"><label for="sevo">Sévoflurane <b id="vsevo">0,00 %</b></label><input id="sevo" type="range" min="0" max="3" step="0.25" value="0"></div>
+   <div class="glis"><label for="fr">Ventilation <b id="vfr">12 /min</b></label><input id="fr" type="range" min="8" max="18" step="1" value="12"></div>
+   <div class="trois"><button id="opio" class="b">Morphinique</button><button id="curare" class="b">Curare</button><button id="ephed" class="b">Éphédrine</button></div>
+   <div class="deux"><button id="antag" class="b">Décurariser</button><button id="extube" class="b r">Extuber</button></div></div></section>
+ <section id="inte2" class="poste"><div id="manuel2"><div class="feuille"><small id="folio2"></small><p id="t1"></p><p id="t2">avec <b></b></p><div class="film"><img alt=""><svg viewBox="0 0 100 100"><ellipse/><line/></svg></div><p id="t3"></p></div></div>
+  <div class="bas"><button id="ecarte" class="b v"><span>Tiens les écarteurs</span><small>garde le doigt dessus</small></button><div class="deux"><button id="prec2" class="b">Temps d’avant</button><button id="suiv2" class="b">Temps d’après</button></div></div></section>
  <div id="gants" hidden><i></i><h2>Tu enfiles tes gants</h2><p></p><div><b></b></div></div>
  <nav id="onglets"></nav>
 </main>
 <main id="fin" class="ecran" hidden><div class="menu"><h1 id="verdict"></h1><div id="etoiles"></div><div class="rapport"><small>RAPPORT D’OPÉRATION</small><p id="bilan"></p><ul id="effets"></ul></div><button id="rejouer" class="b r">Un autre patient</button><p id="attends"></p><button id="sortir" class="b">Retour au début</button></div></main>
 <div id="toast" role="status"></div>
-<script src="moteur.js?v=2"></script><script src="reseau.js?v=2"></script><script src="boites.js?v=2"></script><script src="son.js?v=2"></script><script src="jeu.js?v=2"></script></body></html>
+<script src="appendice.js?v=3"></script><script src="moteur.js?v=3"></script><script src="reseau.js?v=3"></script><script src="boites.js?v=3"></script><script src="son.js?v=3"></script><script src="jeu.js?v=3"></script></body></html>
