@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i), q=(s,e=document)=>e.querySelector(s), qa=(s,e=document)=>[...e.querySelectorAll(s)];
 const NOMS={chir:'Chirurgien',inst:'Instrumentiste',anes:'Anesthésiste',inte:'Interne'}, ONG={chir:'Chirurgien',inst:'Outils',anes:'Anesthésie',inte:'Manuel'};
 const AIDE={chir:'Attends l’outil, puis fais le geste sur la cible annoncée par le manuel.',inst:'Demande quel outil il faut. S’il est sale, lave-le, puis passe-le.',anes:'Garde l’aiguille dans le vert : gaz, berceuse ou café.',inte:'Lis l’étape à voix haute : la cible, puis l’outil. La radio montre où c’est.'};
-let opMode='app',vueApp='',G2=null,compte0=0;
+let opMode='app',niveau=0,vueApp='',G2=null,compte0=0;
 let salle=null,moi='',M=null,S=null,vuEv=-1,q0=0,file=[],code='',seul=false,boucle=0,poste=null,gantsFin=0,dodoVu=60,reseau=null,room=null,perdu=0,internet=false,cherche=0,occupe=false,hoteId=null,choisi=null,pageI=0,pairsVus={};
 const montre=id=>['titre','salon','jeu','fin'].forEach(k=>$(k).hidden=k!==id);
 const mem={lis(k){try{return localStorage.getItem(k)}catch(e){return null}},mets(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -52,7 +52,7 @@ async function entrer(c,hote){
   else if(perdu&&n-perdu>2500&&n-perdu<2700)toast('On attend l’autre téléphone…');
   else if(perdu&&n-perdu>12000){sortir('Le téléphone qui a créé la partie est parti.')}
  },100);
- if(seul){M.S.noms.moi=nom();M.commencer(['moi'],true);publier()}
+ if(seul){M.S.noms.moi=nom();M.commencer(['moi'],true,niveau);publier()}
 }
 function attente(){$('consigne').textContent='On cherche la partie…';$('joueurs').replaceChildren();$('partir').hidden=$('inviter').hidden=true}
 function sortir(m){clearInterval(boucle);if(salle)salle.quitter();salle=M=S=null;poste=null;seul=false;montre('titre');$('etat').textContent=m||(reseau?'Prêt à jouer, de 2 à 4 téléphones. Version 3':'')}
@@ -70,10 +70,12 @@ $('seul').onclick=()=>{seul=true;entrer('SEUL',true)};
 $('quitter').onclick=$('sortir').onclick=()=>sortir();
 $('partir').onclick=$('rejouer').onclick=()=>{if(!M)return;const C=opMode==='app'?Operation:Moteur;
  if(!(M instanceof C)){const n=M.S.noms;M=new C();M.S.noms=n}
- const j=[moi,...Object.keys(pairsVus).filter(k=>k!==moi)];M.commencer(seul?['moi']:j,seul);publier()};
+ const j=[moi,...Object.keys(pairsVus).filter(k=>k!==moi)];M.commencer(seul?['moi']:j,seul,niveau);publier()};
 const OPD={app:'Une appendicectomie, comme en vrai : incision, retrait, ligatures, fermeture plan par plan.',cla:'La version pour rire : il y a un grille-pain dans M. Tremblay.'};
-for(const k of['app','cla'])$('op_'+k).onclick=()=>{opMode=k;$('op_app').classList.toggle('on',k==='app');$('op_cla').classList.toggle('on',k==='cla');$('opdesc').textContent=OPD[k];Son.joue('passe')};
+for(const k of['app','cla'])$('op_'+k).onclick=()=>{opMode=k;$('op_app').classList.toggle('on',k==='app');$('op_cla').classList.toggle('on',k==='cla');$('opdesc').textContent=OPD[k];$('niv').hidden=$('etn').hidden=k!=='app';Son.joue('passe')};
 $('opdesc').textContent=OPD.app;
+const NVD={pru:'Une erreur fait perdre du temps, rien de plus. Pour apprendre les gestes.',rea:'Chaque geste manqué peut blesser : une lame au mauvais endroit, et ça saigne. Il faut alors aspirer, clamper et lier, pendant que la pression chute.'};
+for(const k of['pru','rea'])$('n_'+k).onclick=()=>{niveau=k==='rea'?1:0;$('n_pru').classList.toggle('on',!niveau);$('n_rea').classList.toggle('on',!!niveau);$('opdesc').textContent=NVD[k];Son.joue('passe')};
 
 /* ---------- réception de l'état ---------- */
 function recevoir(s){
@@ -229,6 +231,7 @@ function suture(){const[a,b]=[AP_A,AP_B],d=[(b[0]-a[0])/8,(b[1]-a[1])/8],n=[-d[1
  return s}
 function dChir2(){
  const e=etA(),fini=!e,f=fini?0:e.f,ov=fini?[]:(e.ov||[]),P=$('plaie');
+ $('sang').style.opacity=S.sang||0;
  const cle=f+'|'+ov.join()+'|'+S.etape+'|'+(S.main||'')+fini;
  if(cle===vueApp)return; vueApp=cle;
  q('.f',P).src='img/ap/a'+f+'.webp';
@@ -310,11 +313,11 @@ function dInte2(){
   f.className=pageI===S.etape?'ici':'';
   $('t1').textContent=e.t; $('t3').textContent=e.a;
   $('t2').hidden=!e.o; if(e.o)q('#t2 b').textContent=AP_OUTILS[e.o].nom;
-  q('#inte2 .film img').src='img/ap/a'+e.f+'.webp';
-  const el=q('#inte2 ellipse'),li=q('#inte2 line'),z=e.z;
-  if(z&&z.length===2&&(z[0][0]!==z[1][0]||z[0][1]!==z[1][1])){li.style.display='';el.style.display='none';
-   li.setAttribute('x1',z[0][0]);li.setAttribute('y1',z[0][1]);li.setAttribute('x2',z[1][0]);li.setAttribute('y2',z[1][1])}
-  else{li.style.display='none';el.style.display='';const c=z?z[0]:[50,50];el.setAttribute('cx',c[0]);el.setAttribute('cy',c[1]);el.setAttribute('rx',9);el.setAttribute('ry',8)}
+  const F=q('#inte2 .film'); q('img.f',F).src='img/ap/a'+e.f+'.webp';
+  [q('img.v1',F),q('img.v2',F)].forEach((el,i)=>{const o=(e.ov||[])[i];if(o){el.src='img/ap/'+o+'.webp';el.style.display='block'}else el.style.display='none'});
+  const g=e.o?AP_OUTILS[e.o].g:null,z=e.z;
+  q('#t4',document).textContent=g?'Geste : '+AP_COURT[g]+', à l’endroit marqué en rouge.':'';
+  q('svg',F).innerHTML=marque(g,z);
   const p=q('#inte2 .feuille');p.classList.remove('tourne');p.offsetWidth;p.classList.add('tourne')}
  $('prec2').disabled=pageI===0;$('suiv2').disabled=pageI===S.plan.length-1;
  $('ecarte').classList.toggle('tenu',!!S.ecarte);
@@ -323,12 +326,27 @@ $('prec2').onclick=()=>{pageI=Math.max(0,pageI-1);vu2='';Son.bruit(.15,3000,.12)
 $('suiv2').onclick=()=>{pageI=Math.min(S.plan.length-1,pageI+1);vu2='';Son.bruit(.15,3000,.12);dInte2()};
 {const b=$('ecarte');b.addEventListener('pointerdown',e=>{Son.reveil();try{b.setPointerCapture(e.pointerId)}catch(x){}agir('ecarte',1);b.classList.add('tenu')});
  for(const k of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(k,()=>{agir('ecarte',0);b.classList.remove('tenu')});}
+function marque(g,z){
+ if(!g||!z||!z.length)return '';
+ const[a,b]=z.length>1?z:[z[0],z[0]], seg=a[0]!==b[0]||a[1]!==b[1];
+ const pt=(p,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
+ if(seg){const u=[(b[0]-a[0]),(b[1]-a[1])],L=Math.hypot(...u),n=[-u[1]/L*3.2,u[0]/L*3.2];
+  if(g==='couture'){let d='';for(let i=0;i<=8;i++){const t=i/8,x=a[0]+u[0]*t,y=a[1]+u[1]*t,s=i%2?1:-1;d+=`M${x-n[0]*s} ${y-n[1]*s}L${x+n[0]*s} ${y+n[1]*s}`}
+   return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" class="bat"/><path d="${d}"/>`}
+  return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`+pt(a,2)+pt(b,2)}
+ const c=a, R=g==='frotte'?8:6.5;
+ let s=`<circle cx="${c[0]}" cy="${c[1]}" r="${R}"${g==='frotte'?' class="bat"':''}/>`;
+ if(g==='pointe')s+=`<path d="M${c[0]-3.4} ${c[1]}h6.8M${c[0]} ${c[1]-3.4}v6.8"/>`;
+ if(g==='tire'){const d=[c[0]-50,c[1]-52],L=Math.hypot(d[0],d[1])||1,u=[d[0]/L,d[1]/L],
+  p1=[c[0]+u[0]*8,c[1]+u[1]*8],p2=[c[0]+u[0]*20,c[1]+u[1]*20];
+  s+=`<path d="M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}"/><path class="plein" d="M${p2[0]+u[0]*4} ${p2[1]+u[1]*4}L${p2[0]-u[1]*2.6} ${p2[1]+u[0]*2.6}L${p2[0]+u[1]*2.6} ${p2[1]-u[0]*2.6}Z"/>`}
+ return s}
 /* compte rendu */
 function bilanApp(){montre('fin');clearTimeout(tt);$('toast').className='';
  $('verdict').textContent=S.ok?'Intervention terminée':'Temps écoulé';
  const e=$('etoiles');e.replaceChildren();for(let i=0;i<5;i++){const s=document.createElement(i<S.note?'b':'i');s.textContent='★';e.append(s)}
  const d=Math.round(AP_DUREE-S.t),f=Object.entries(S.fx);
- $('bilan').textContent=(S.ok?`Appendicectomie par voie de McBurney. Durée : ${(d/60|0)} min ${d%60} s. ${S.etape} temps opératoires sur ${S.plan.length}.`
+ $('bilan').textContent=(S.niv?'Mode avec complications. ':'')+(S.ok?`Appendicectomie par voie de McBurney. Durée : ${(d/60|0)} min ${d%60} s. ${S.etape} temps opératoires sur ${S.plan.length}.`
   :`Intervention interrompue : ${S.etape} temps sur ${S.plan.length}.`)+(f.length?' Incidents notés :':' Aucun incident noté.');
  $('effets').replaceChildren(...f.map(([k,n])=>{const l=document.createElement('li');l.textContent=(AP_FX[k]||k)+(n>1?` (${n} fois)`:'');return l}));
  $('rejouer').hidden=!M;$('attends').textContent=M?'':'L’autre téléphone peut relancer une intervention.'}

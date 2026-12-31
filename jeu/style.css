@@ -134,3 +134,24 @@ input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:#0c
 #inte2 .film svg{stroke:#ff4b3a;stroke-width:2}#inte2 .film line{stroke-width:2.6;stroke-linecap:round}
 #ecarte{min-height:56px}#ecarte.tenu{background:linear-gradient(#ffdc6e,#f4ae1f);color:#4b2c02}
 #inte2 .bas{background:repeating-linear-gradient(92deg,#8a5a34 0 3px,#93623a 3px 9px,#84542f 9px 13px,#8f5e37 13px 22px)}
+#niv{display:grid;gap:8px;margin-top:2px}#nivdesc{font-size:14px;color:#cfe9e1;min-height:18px}
+#sang{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .5s;
+ background:radial-gradient(ellipse 42% 34% at 50% 54%,#6d0a10 0%,#8d1118cc 45%,#8d111800 78%)}
+#inte2 .film img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#inte2 .film svg{stroke:#ff3b28;stroke-width:1.9;fill:none;filter:drop-shadow(0 0 1.4px #000)}
+#inte2 .film svg .bat{stroke-dasharray:3.5 3}#inte2 .film svg .plein{fill:#ff3b28;stroke:none}
+#t4{font:700 14px/1.25 Nunito;color:#8a2b1c;text-wrap:balance}
+/* premier écran : rien ne doit s’écraser */
+.menu>*{flex:none}
+#choix{display:grid;gap:7px}#choix .b{min-height:44px;font-size:17px}
+#choix .pt{font:400 18px Lilita;margin-top:3px}
+#opdesc,#nivdesc{font-size:13px;line-height:1.25;color:#bcdcd6}
+#inte2 .film{flex:1 1 auto;min-height:min(40vh,210px)}
+#inte2 .film svg{stroke-width:2.3}#inte2 .film svg .bat{stroke-dasharray:4 3.2}
+#inte2 #t3{font-size:12.5px}
+@media(max-height:660px){.affiche{flex-basis:150px;min-height:120px}#choix .b{min-height:40px;font-size:16px}}
+@media(max-height:620px){.affiche{flex-basis:108px;min-height:92px}#opdesc,#nivdesc{display:none}#choix{gap:5px}#choix .pt{font:400 16px Lilita;margin:0}}
+.menu{gap:10px}.affiche{flex:0 1 180px;min-height:140px}
+#choix .b{min-height:46px}#opdesc{min-height:34px}
+@media(max-height:620px){.affiche{flex-basis:104px;min-height:88px}}
+.et{font:800 12px/1 Nunito;letter-spacing:.14em;text-transform:uppercase;color:#8fb9b2;margin:3px 0 -3px 3px}

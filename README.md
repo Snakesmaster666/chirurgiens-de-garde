@@ -12,6 +12,8 @@ Un joueur crée la partie et envoie le lien ou le code de 4 lettres. Rien à ins
 
 **Le grille-pain.** La version pour rire, avec des organes qui ont des visages.
 
+**Deux niveaux, à choisir avant de lancer.** *Sans conséquence* : un geste manqué fait perdre du temps, rien de plus. *Avec complications* : chaque geste manqué peut blesser. Une lame au mauvais endroit ouvre un vaisseau, une traction trop forte déchire le méso ; il faut alors aspirer, clamper et lier pendant que la pression artérielle chute, et l'anesthésiste doit remplir. Une pince serrée sur l'intestin, une ligature au mauvais endroit ou une anse prise dans la suture sont inscrites au compte rendu.
+
 C'est un jeu, pas un outil d'apprentissage : la procédure est simplifiée et aucun geste n'y est enseigné.
 
 ## Les postes

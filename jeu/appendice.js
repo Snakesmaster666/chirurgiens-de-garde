@@ -11,6 +11,7 @@ const AP_OUTILS={
  tampon:{nom:'Tampon monté',g:'frotte'},
  aspi:{nom:'Aspirateur',g:'frotte'}
 };
+const AP_COURT={trait:'trace le trait',pointe:'pose la pince',frotte:'noue autour, sans lever le doigt',tire:'attrape, puis tire',couture:'coud en zigzag'};
 const AP_GESTE={trait:'Trace le trait d’un seul geste, d’un bout à l’autre.',pointe:'Pose l’instrument sur la cible.',frotte:'Frotte la cible avec le doigt, sans lever.',tire:'Attrape, puis tire vers l’extérieur.',couture:'Zigzague le long du trait, d’un côté puis de l’autre.'};
 /* repères dans l’image de la plaie, en % */
 const AP_A=[23.9,28.9],AP_B=[76.8,72.8];
@@ -46,7 +47,10 @@ const AP_ETAPES=[
 ];
 const AP_OUBLI={t:'Une compresse manque au compte. Retrouve-la dans la plaie.',o:'babcock',z:[AP_Z.cecum],f:4,ov:['moignon','compresse'],st:.4,
  a:'On ne ferme jamais sur un compte faux : on cherche, et au besoin on radiographie.'};
-const AP_FX={memoire:'Profondeur insuffisante : risque de mémorisation peropératoire.',bouge:'Patient insuffisamment curarisé : mouvement pendant un geste.',
+const AP_FX={hemo:'Hémorragie peropératoire.',pince:'Pince serrée sur l’intestin : risque de perforation.',
+ ligature:'Ligature posée hors de la zone prévue.',anse:'Anse intestinale prise dans la suture.',
+ peau:'Incision inutile de la paroi.',choc:'Choc hémorragique (PAM sous 45 mmHg).',arret:'Arrêt circulatoire par hémorragie non contrôlée.',
+ memoire:'Profondeur insuffisante : risque de mémorisation peropératoire.',bouge:'Patient insuffisamment curarisé : mouvement pendant un geste.',
  hypo:'Hypotension prolongée (PAM sous 60 mmHg).',co2:'Capnie hors cible de façon prolongée.',instrument:'Instrument inadapté présenté au chirurgien.',
  geste:'Geste porté hors de la zone prévue.',expo:'Geste tenté sans exposition suffisante.',profond:'Anesthésie trop profonde de façon prolongée (BIS sous 25).',
  curare:'Extubation avec curarisation résiduelle (TOF sous 4).',
@@ -59,12 +63,12 @@ class Operation{
  melange(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=this.de(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
  ev(k,m,x){const S=this.S;(S.ev=S.ev||[]).push({n:++this.n,k,m,...x});if(S.ev.length>6)S.ev.shift();}
  fx(id){this.S.fx[id]=(this.S.fx[id]||0)+1}
- commencer(joueurs,solo){
+ commencer(joueurs,solo,niv){
   const noms=this.S.noms;
-  this.S={ph:'jeu',op:'app',noms,postes:{},solo:solo?1:0,t:AP_DUREE,etape:0,fx:{},main:null,ecarte:0,compte:0,ordre:this.melange(Object.keys(AP_OUTILS)),ev:[],
+  this.S={ph:'jeu',op:'app',niv:niv?1:0,noms,postes:{},solo:solo?1:0,t:AP_DUREE,etape:0,fx:{},main:null,ecarte:0,compte:0,saigne:0,sang:0,ordre:this.melange(Object.keys(AP_OUTILS)),ev:[],
    an:{sevo:0,fr:12,bis:96,pam:86,fc:80,co2:38,spo2:99,tof:4,op:0,ephe:0,antag:0,extube:0}};
   this.S.plan=AP_ETAPES.map(e=>({...e})); this.oubli=this.r()<.5; this.S.comp=this.oubli?9:10;
-  this.err=0; this.mem=0; this.bas=0; this.gaz=0; this.op=0; this.cur=0; this.ephe=0; this.bouge=0;
+  this.err=0; this.mem=0; this.bas=0; this.gaz=0; this.op=0; this.cur=0; this.ephe=0; this.bouge=0; this.cho=0; this.prof=0; this.choc=0;
   const ordre=joueurs.length>=4?POSTES:joueurs.length===3?['chir','anes','inte']:['chir','anes'];
   joueurs.slice(0,4).forEach((p,i)=>this.S.postes[ordre[i]]=p);
   this.ev('debut','Patient installé, champs posés. Vérification avant incision.');
@@ -111,11 +115,31 @@ class Operation{
   if(!o)return this.ev('rate','Rien en main. Demande l’instrument.');
   if(!this.pret()){const a=S.an;return this.ev('rate',a.bis>62?'Le patient n’est pas assez endormi.':'Le patient n’est pas relâché.',{pour:'chir'})}
   if(S.postes.inte&&S.ecarte<1&&S.etape>=2&&S.etape<11)return this.fx('expo'),this.ev('rate','Exposition insuffisante : l’interne doit tenir les écarteurs.');
-  if(o!==e.o){this.fx('instrument');return this.ev('rate','Cet instrument ne convient pas à ce temps opératoire.')}
-  if(!this.vise(e,x)){this.fx('geste');return this.ev('faux','Geste hors de la zone prévue.')}
+  if(o!==e.o){this.fx('instrument');this.ev('rate','Cet instrument ne convient pas à ce temps opératoire.');return this.risque(o,x)}
+  if(!this.vise(e,x)){this.fx('geste');this.ev('faux','Geste hors de la zone prévue.');return this.risque(o,x)}
   S.main=null; if(e.t===AP_OUBLI.t)S.comp=10; S.etape++; this.bouge=0;
+  if(e.hfin){S.saigne=0;S.sang=0;this.ev('ok','Le saignement est contrôlé.');return}
   this.ev('ok',['Temps terminé.','Bien. Au suivant.','Plan passé.','C’est net.'][this.de(4)]);
   if(S.etape>=S.plan.length)this.ev('fini','Dernier plan fermé. Réveil du patient.',{pour:'anes'});
+ }
+ancre(p){const d=Math.hypot(p[0]-50,p[1]-52);return d<23?[Math.round(p[0]),Math.round(p[1])]:[Math.round(50+(p[0]-50)*23/d),Math.round(52+(p[1]-52)*23/d)]}
+ risque(o,x){const S=this.S; if(!S.niv||!o)return;
+  const g=AP_OUTILS[o].g, p=x&&x.a?x.a:[50,52], dedans=Math.hypot(p[0]-50,p[1]-52)<26, r=this.r();
+  if(g==='trait'&&dedans&&r<.7)return this.saigner(p,'La lame a ouvert un vaisseau.');
+  if(g==='tire'&&r<.5)return this.saigner(p,'Traction trop forte : le méso s’est déchiré.');
+  if(g==='trait'&&!dedans&&r<.5){this.fx('peau');return this.ev('al','Incision inutile de la paroi.')}
+  if(g==='pointe'&&r<.4){this.fx('pince');return this.ev('al','Pince serrée sur l’intestin.')}
+  if(g==='frotte'&&r<.35){this.fx('ligature');return this.ev('al','Ligature posée au mauvais endroit.')}
+  if(g==='couture'&&r<.4){this.fx('anse');return this.ev('al','Une anse est prise dans le fil.')}
+ }
+ saigner(p,m){const S=this.S; if(S.saigne)return this.ev('al',m+' Ça saigne encore.');
+  S.saigne=1; S.sang=.3; this.fx('hemo'); const z=[this.ancre(p)], e=S.plan[S.etape]||{f:4};
+  const c=k=>({f:e.f,ov:e.ov,st:.5,z,hemo:1,...k});
+  S.plan.splice(S.etape,0,
+   c({t:'Aspire le sang pour revoir le champ.',o:'aspi',a:'Sans exposition, on clampe à l’aveugle et on aggrave la plaie.'}),
+   c({t:'Clampe le vaisseau qui saigne.',o:'kelly',a:'On clampe ce qu’on voit, jamais ce qu’on devine.'}),
+   c({t:'Lie le vaisseau, puis retire la pince.',o:'fil',hfin:1,a:'Une fois le vaisseau lié, on vérifie que le champ reste sec.'}));
+  this.ev('al',m+' Aspire, clampe, lie.');
  }
  vise(e,x){const g=AP_OUTILS[e.o].g,d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
   if(g==='pointe')return d(x.a,e.z[0])<11;
@@ -130,6 +154,10 @@ class Operation{
  }
  tick(dt){const S=this.S; if(S.ph!=='jeu')return; const a=S.an,e=this.etape();
   S.t=Math.max(0,S.t-dt); this.err=Math.max(0,this.err-dt);
+  if(S.saigne){S.sang=Math.min(1,S.sang+dt*.055);
+   if(a.pam<45){this.cho+=dt; if(this.cho>8&&!this.choc){this.choc=1;this.fx('choc');this.ev('al','Choc hémorragique : remplis et accélère.',{pour:'anes'})} if(this.cho>26){this.fx('arret');return this.fin(false)}}
+   else this.cho=Math.max(0,this.cho-dt*.6)}
+  else if(S.sang>0)S.sang=Math.max(0,S.sang-dt*.25);
   const st=e?e.st:.1, fin=!e;
   // profondeur et analgésie
   this.op=Math.max(0,this.op-dt/190); this.cur=Math.max(0,this.cur-dt/150); this.ephe=Math.max(0,this.ephe-dt/70);
@@ -137,7 +165,7 @@ class Operation{
   const douleur=st*(1-this.op*.85);
   const bisC=Math.max(8,Math.min(97,97-27*a.sevo-10*this.op+26*douleur));
   a.bis+=(bisC-a.bis)*Math.min(1,dt*.35);
-  const pamC=86-8*a.sevo-5*this.op+24*douleur+30*this.ephe, fcC=78-7*a.sevo-13*this.op+28*douleur+26*this.ephe;
+  const pamC=86-8*a.sevo-5*this.op+24*douleur+30*this.ephe-34*(S.sang||0), fcC=78-7*a.sevo-13*this.op+28*douleur+26*this.ephe;
   a.pam+=(pamC-a.pam)*Math.min(1,dt*.5); a.fc+=(fcC-a.fc)*Math.min(1,dt*.5);
   // curarisation : 4 réponses au TOF quand il n’y a plus de curare
   const tofC=a.antag?4:this.cur>.72?0:this.cur>.5?1:this.cur>.3?2:this.cur>.12?3:4;
