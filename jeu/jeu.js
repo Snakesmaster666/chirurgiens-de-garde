@@ -1,8 +1,8 @@
 {
 const $=i=>document.getElementById(i), q=(s,e=document)=>e.querySelector(s), qa=(s,e=document)=>[...e.querySelectorAll(s)];
 const NOMS={chir:'Chirurgien',inst:'Instrumentiste',anes:'Anesthésiste',inte:'Interne'}, ONG={chir:'Chirurgien',inst:'Outils',anes:'Anesthésie',inte:'Manuel'};
-const AIDE={chir:'Tu opères, mais tu ne sais pas quoi faire. Demande au manuel.',inst:'Lave les outils sales et passe le bon. Décris-les, demande, devine.',anes:'Garde l’aiguille dans le vert : gaz, berceuse ou café.',inte:'Toi seul lis le manuel. Explique, sans montrer ton écran !'};
-let salle=null,moi='',M=null,S=null,vuEv=-1,q0=0,file=[],code='',seul=false,boucle=0,poste=null,gantsFin=0,dodoVu=60,reseau=null,room=null,perdu=0,internet=false,cherche=0,occupe=false,hoteId=null,geste0='couper',choisi=null,pageI=0,pairsVus={};
+const AIDE={chir:'Attends l’outil, puis fais le geste sur la cible annoncée par le manuel.',inst:'Demande quel outil il faut. S’il est sale, lave-le, puis passe-le.',anes:'Garde l’aiguille dans le vert : gaz, berceuse ou café.',inte:'Lis l’étape à voix haute : la cible, puis l’outil. La radio montre où c’est.'};
+let salle=null,moi='',M=null,S=null,vuEv=-1,q0=0,file=[],code='',seul=false,boucle=0,poste=null,gantsFin=0,dodoVu=60,reseau=null,room=null,perdu=0,internet=false,cherche=0,occupe=false,hoteId=null,choisi=null,pageI=0,pairsVus={};
 const montre=id=>['titre','salon','jeu','fin'].forEach(k=>$(k).hidden=k!==id);
 const mem={lis(k){try{return localStorage.getItem(k)}catch(e){return null}},mets(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const HASARD=['Dr Pantoufle','Dre Moufle','Dr Bobino','Dre Tartine','Dr Presque','Dre Peut-être','Dr Oups','Dre Mitaine'];
@@ -17,7 +17,7 @@ const nom=()=>($('nom').value.trim()||'Dr Oups').slice(0,16);
   for(let i=0;i<30&&!reseau&&!window.claude;i++)await new Promise(r=>setTimeout(r,100));
   if(!reseau&&window.claude&&claude.use){try{room=await claude.use('room')}catch(e){} if(room)reseau=c=>Reseau.enligne(room,c)}
   else if(!reseau&&location.protocol.startsWith('http')){reseau=Reseau.internet;internet=true}}
- clearTimeout(t); if(reseau){$('creer').disabled=$('joindre').disabled=false;$('etat').textContent='Prêt à jouer, de 2 à 4 téléphones.'}
+ clearTimeout(t); if(reseau){$('creer').disabled=$('joindre').disabled=false;$('etat').textContent='Prêt à jouer, de 2 à 4 téléphones. Version 2'}
  else $('etat').textContent='Pas de connexion entre téléphones ici. L’entraînement marche quand même.';
 })();
 function agir(a,x){ if(M){M.agir(moi,a,x);publier();return} file.push([++q0,a,x]);file=file.slice(-10);salle.dire({q:file}); }
@@ -44,6 +44,7 @@ async function entrer(c,hote){
  salle.dire({nom:nom()});
  clearInterval(boucle); let av=Date.now(),pub=0,sig='';
  boucle=setInterval(()=>{
+  if(salle&&salle.liaison&&!$('salon').hidden){const l=salle.liaison();$('liaison').textContent='Liaison : '+l.map(([r,e])=>r.split('.').slice(-2,-1)[0]+' '+e).join(', ')+'. Autres téléphones entendus : '+salle.entendus()+'.'}
   const n=Date.now(),dt=Math.min(.5,(n-av)/1000);av=n;
   if(M){M.tick(dt);const s=JSON.stringify([M.S.ph,M.S.noms,M.S.postes,M.S.etape,M.S.main,M.S.sale,M.n,M.S.gaz]);if(s!==sig||n-pub>380){sig=s;pub=n;publier()}}
   else if(!S&&n-cherche>12000)sortir('Aucune partie avec le code '+code+'. Vérifie les lettres.');
@@ -53,7 +54,7 @@ async function entrer(c,hote){
  if(seul){M.S.noms.moi=nom();M.commencer(['moi'],true);publier()}
 }
 function attente(){$('consigne').textContent='On cherche la partie…';$('joueurs').replaceChildren();$('partir').hidden=$('inviter').hidden=true}
-function sortir(m){clearInterval(boucle);if(salle)salle.quitter();salle=M=S=null;poste=null;seul=false;montre('titre');$('etat').textContent=m||(reseau?'Prêt à jouer, de 2 à 4 téléphones.':'')}
+function sortir(m){clearInterval(boucle);if(salle)salle.quitter();salle=M=S=null;poste=null;seul=false;montre('titre');$('etat').textContent=m||(reseau?'Prêt à jouer, de 2 à 4 téléphones. Version 2':'')}
 const LETTRES='BCDFGHJKLMNPRSTVZ',VOY='AEOU';
 const nouveau=()=>{const h=a=>a[Math.random()*a.length|0];return h(LETTRES)+h(VOY)+h(LETTRES)+h(VOY)};
 $('creer').onclick=()=>{seul=false;entrer(nouveau(),true)};
@@ -76,12 +77,12 @@ function recevoir(s){
   $('partir').hidden=!M;$('inviter').hidden=!(internet&&M);$('partir').disabled=j.length<2;$('consigne').textContent=M?(j.length<2?'Donne ce code à l’autre joueur.':'Tout le monde est là ? On y va.'):'C’est l’autre téléphone qui commence l’opération.';return}
  for(const e of s.ev||[])if(e.n>vuEv){vuEv=e.n;evenement(e)}
  if(s.ph==='fin'){if(avant!=='fin'){poste=null;$('chanson').hidden=true;bilan()}return}
- if(avant!=='jeu'){montre('jeu');pageI=0;choisi=null;vide();if(M===null||1)poste=null}
+ if(avant!=='jeu'){montre('jeu');pageI=0;etapeVue=-1;pageVue='';choisi=null;vide();if(M===null||1)poste=null}
  const p=POSTES.find(k=>s.postes[k]===moi)||null; if(seul&&!p){}
  if(p!==poste)changer(p,avant!=='jeu'); dessiner();
 }
 function changer(p,debut){
- poste=p; qa('.poste').forEach(e=>e.classList.toggle('la',e.id===p)); $('chanson').hidden=true; chant=null; lacher(); $('radio').classList.remove('grand');
+ poste=p; qa('.poste').forEach(e=>e.classList.toggle('la',e.id===p)); $('chanson').hidden=true; chant=null; lacher(); 
  const g=$('gants'); g.hidden=false; const d=p?(debut?4500:seul?1000:2000):1e9; gantsFin=Date.now()+d;
  q('h2',g).textContent=p?(debut?'Ton poste : '+NOMS[p]:'Tu enfiles tes gants'):'Choisis un poste libre'; q('p',g).textContent=p?AIDE[p]:'Touche un onglet en bas.';
  const b=q('div b',g); b.style.transition='none';b.style.width='0';b.offsetWidth; if(p){b.style.transition='width '+d+'ms linear';b.style.width='100%'}
@@ -124,10 +125,8 @@ function dChir(z){
   pose(k,S.coupe.includes(k)?k+'2':chocs[k]>n?k+'_choc':S.soin[k]?k+'_gai':k)}
  const s=JSON.stringify([S.soin,S.out]); if(s!==faits){faits=s;qa('.pansement,.eclat',$('ventre')).forEach(e=>e.remove());
   for(const k in S.soin)if(!S.out.includes(k)){const[x,y]=CENTRES[k];if(S.soin[k]==='ruban'){const e=document.createElement('div');e.className='pansement';e.style.left=x+'%';e.style.top=y+(k==='intestin'?0:-6)+'%';$('ventre').append(e)}else[[-9,-6],[6,-9],[8,3]].forEach(([a,b],i)=>{const e=document.createElement('div');e.className='eclat';e.style.left=x+a+'%';e.style.top=y+b+'%';e.style.animationDelay=-i*.5+'s';$('ventre').append(e)})}}
- const f=$('main'),o=S.main; q('i',f).style.backgroundImage=o?`url(img/o_${o}.webp)`:'none'; q('small',f).textContent=o?OUTILS[o].vu+(S.sale[o]?', sale':''):'rien. Demande un outil.';
- $('aide').textContent={couper:'Traverse la cible avec le doigt.',retirer:'Attrape la cible et sors-la du trou.',soigner:'Frotte la cible avec le doigt.'}[geste0];
+ const f=$('main'),o=S.main; q('i',f).style.backgroundImage=o?`url(img/o_${o}.webp)`:'none'; q('b',f).textContent=o?OUTILS[o].nom+(S.sale[o]?' (sale)':''):'Rien en main';q('small',f).textContent=o?GESTES[OUTILS[o].acte]:'Demande l’outil de l’étape '+(S.etape+1)+'.';
 }
-qa('[data-a]').forEach(b=>b.onclick=()=>{geste0=b.dataset.a;boutons();if(S)dChir(zone(S.dodo))}); const boutons=()=>qa('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===geste0)); boutons();
 // le ventre bouge quand le patient chante ou se réveille
 (function bouge(t){requestAnimationFrame(bouge); if(!S||S.ph!=='jeu')return; dodoVu+=(S.dodo-dodoVu)*.12;
  if(poste==='chir'){const a=dodoVu<32?(32-dodoVu)/32:0,r=.35+a*6;$('ventre').style.transform=$('trace').style.transform=`translate(${Math.sin(t/(a?170:900))*r}px,${Math.cos(t/(a?230:1100))*r}px) rotate(${Math.sin(t/300)*a*3}deg)`}
@@ -142,9 +141,9 @@ champ.addEventListener('pointerdown',e=>{
  e.preventDefault(); Son.reveil(); if(!S||S.ph!=='jeu'||gantsFin)return;
  if(e.target.classList.contains('glu')){frotte(e);return}
  if(zone(S.dodo)==='coeur')return toast('Là-dedans aussi, tout le monde dort. Du café !','mal');
- if(!S.main)return toast('Tu n’as rien dans la main.'); if(OUTILS[S.main].acte!==geste0)return toast({couper:'Ça ne coupe pas. Ça boude.',retirer:'Ça n’attrape rien, ça.',soigner:'Ça ne soigne personne, ça.'}[geste0]);
+ if(!S.main)return toast('Il te faut d’abord un outil.'); const acte=OUTILS[S.main].acte;
  const[x,y,X,Y]=pos(e),c=sous(x,y); try{champ.setPointerCapture(e.pointerId)}catch(z){}
- g={a:geste0,c:geste0==='couper'?null:c,x,y,X,Y,x0:x,y0:y,l:0,par:{},pts:[],id:e.pointerId}; if(geste0==='retirer'&&!im[c]){g.c=null;if(c==='intestin')toast('Le boyau est attaché. Heureusement.')}
+ g={a:acte,c:acte==='couper'?null:c,x,y,X,Y,x0:x,y0:y,l:0,par:{},pts:[],id:e.pointerId}; if(acte==='retirer'&&!im[c]){g.c=null;if(c==='intestin')toast('Le boyau est attaché. Heureusement.')}
  outil.src='img/o_'+S.main+'.webp';outil.style.display='block';suivre(X,Y); if(g.c)Son.joue('tire');
 });
 const suivre=(X,Y)=>outil.style.transform=`translate(${X-30}px,${Y-100}px)`;
@@ -169,7 +168,7 @@ let ordreVu='';
 function dInst(){
  const o=S.ordre.join();if(o!==ordreVu){ordreVu=o;$('plateau').replaceChildren(...S.ordre.map(k=>{const b=document.createElement('button'),i=document.createElement('i'),u=document.createElement('u'),s=document.createElement('span');b.className='o';b.dataset.o=k;i.style.backgroundImage=`url(img/o_${k}.webp)`;s.textContent=OUTILS[k].nom;b.append(i,u,s);b.onclick=()=>{choisi=k;Son.joue('passe');dInst()};return b}))}
  qa('.o').forEach(b=>{const k=b.dataset.o;b.classList.toggle('sale',!!S.sale[k]);b.classList.toggle('sorti',S.main===k);b.classList.toggle('choisi',choisi===k)});
- const dispo=choisi&&S.main!==choisi; $('laver').disabled=!dispo||!S.sale[choisi]; $('passer').disabled=!dispo; $('quoi').textContent=!choisi?'touche un outil':S.main===choisi?'il l’a déjà en main':S.sale[choisi]?'attention, il est sale':'propre, propre';
+ const dispo=choisi&&S.main!==choisi; $('laver').disabled=!dispo||!S.sale[choisi]; $('passer').disabled=!dispo; $('quoi').textContent=!choisi?'choisis un outil':S.main===choisi?'il l’a déjà en main':S.sale[choisi]?'attention, il est sale':'il est propre';
 }
 let lav=0; const finLav=()=>{clearTimeout(lav);$('laver').classList.remove('tenu')};
 $('laver').addEventListener('pointerdown',()=>{if($('laver').disabled)return;Son.reveil();const k=choisi;$('laver').classList.add('tenu');Son.bruit(1.2,1400,.12,2600);clearTimeout(lav);lav=setTimeout(()=>{agir('laver',k);finLav()},1300)});
@@ -198,14 +197,18 @@ function chanter(){const n=(performance.now()-chant.t0)/BAT,b=Math.floor(n+.5);i
 $('syll').addEventListener('pointerdown',()=>{if(!chant)return;Son.reveil();const n=(performance.now()-chant.t0)/BAT,i=Math.round(n),bon=i>=0&&i<11&&!chant.ok[i]&&Math.abs(n-i)<.36;if(bon){chant.ok[i]=1;$('paroles').children[i].className='ok';$('juste').textContent=['Oui !','Quelle voix !','Il sourit.'][i%3];Son.voix(AIR[i],.5,.5)}else{$('juste').textContent='Aïe, mes oreilles.';Son.voix(AIR[Math.max(0,Math.min(10,i))]*1.07,.3,.5)}});
 
 /* ---------- interne ---------- */
-let pageVue=-1;
+let pageVue='',etapeVue=-1;
 function dInte(){
- if(pageVue!==pageI+S.plan.length*0||$('folio').dataset.k!==S.plan.map(e=>e.c).join()){pageVue=pageI;$('folio').dataset.k=S.plan.map(e=>e.c).join();const p=page(S,pageI);$('folio').textContent='ÉTAPE '+(pageI+1)+' DE '+S.plan.length;$('p1').textContent=p.t;$('p2').textContent=p.n;$('p3').textContent='Outil\u00a0: '+p.o;const f=q('.feuille');f.scrollTop=0;f.classList.remove('tourne');f.offsetWidth;f.classList.add('tourne')}
+ // le manuel suit l'opération ; on peut regarder d'avance pour préparer l'outil
+ if(etapeVue!==S.etape){etapeVue=S.etape;pageI=Math.min(S.etape,S.plan.length-1)}
+ const cle=pageI+'|'+S.etape+'|'+S.plan.map(e=>e.c+e.o).join(); if(cle!==pageVue){pageVue=cle; const p=page(S,pageI),f=$('folio');
+  f.textContent='Étape '+(pageI+1)+' de '+S.plan.length+(pageI===S.etape?' : maintenant':pageI<S.etape?' : déjà fait':' : plus tard'); f.className=pageI===S.etape?'ici':'';
+  $('p1').textContent=p.t; q('#p2 b').textContent=OUTILS[p.o].nom; q('#p2 i').style.backgroundImage=`url(img/o_${p.o}.webp)`;
+  const c=q('.film ellipse'),[x,y]=CENTRES[p.c],[a,b]={intestin:[38,15],grillepain:[20,17],canard:[11,12],veine:[17,16],artere:[17,16]}[p.c]||[17,16]; for(const[k,v]of[['cx',(x-10)/.8],['cy',(y-10)/.8],['rx',a],['ry',b]])c.setAttribute(k,v);
+  const e=q('.feuille');e.classList.remove('tourne');e.offsetWidth;e.classList.add('tourne')}
  $('prec').disabled=pageI===0;$('suiv').disabled=pageI===S.plan.length-1;
- const r=S.radio;q('.film').className='film'+(r.dos?' dos':'')+(CENTRES[r.c][0]>50?' droite':'');q('#radio em').textContent=r.dos?'VUE DE DOS':'VUE DE FACE';
 }
 $('prec').onclick=()=>{pageI=Math.max(0,pageI-1);Son.bruit(.15,3000,.12);dInte()};$('suiv').onclick=()=>{pageI=Math.min(S.plan.length-1,pageI+1);Son.bruit(.15,3000,.12);dInte()};
-$('radio').onclick=()=>$('radio').classList.toggle('grand');
 
 /* ---------- fin ---------- */
 function bilan(){montre('fin');clearTimeout(tt);$('toast').className='';$('verdict').textContent=S.ok?'M. Tremblay est vivant !':'Votre quart est fini.';const e=$('etoiles');e.replaceChildren();for(let i=0;i<5;i++){const s=document.createElement(i<S.note?'b':'i');s.textContent='★';e.append(s)}

@@ -9,13 +9,13 @@ JOUER SUR LE WI-FI DE LA MAISON
 4. Un joueur touche « Créer une partie », l'autre tape le code de 4 lettres.
 
 LES QUATRE POSTES
-- Chirurgien : opère, sans savoir quoi faire.
+- Chirurgien : fait le geste sur la cible annoncée.
 - Instrumentiste (Outils) : lave les outils et passe le bon.
 - Anesthésiste : garde le patient endormi, mais pas trop.
-- Interne (Manuel) : lit le manuel mal traduit et la radio.
+- Interne (Manuel) : lit chaque étape à voix haute, avec la radio.
 À deux, on saute d'un poste libre à l'autre avec les onglets du bas.
 
-LE SECRET : ne montrez jamais votre écran. Parlez fort.
+LE JEU : ne montrez jamais votre écran. Parlez fort.
 
 DOSSIER
 jeu/moteur.js  les règles et tous les textes

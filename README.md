@@ -10,10 +10,10 @@ Un joueur crée la partie et envoie le lien ou le code de 4 lettres. Rien à ins
 
 | Poste | Ce qu'il fait | Ce qu'il ne sait pas |
 |---|---|---|
-| Chirurgien | Coupe, retire et soigne avec le doigt | Quoi faire, et le nom de ses outils |
+| Chirurgien | Coupe, retire et soigne avec le doigt | Quelle est la cible |
 | Instrumentiste | Lave les outils et passe le bon | Lequel est le bon |
 | Anesthésiste | Garde le patient endormi, mais pas trop | Tout le reste |
-| Interne | Lit un manuel mal traduit et une radio | Ce que voit le chirurgien |
+| Interne | Lit les étapes et la radio à voix haute | Ce que voit le chirurgien |
 
 À deux, chacun saute d'un poste libre à l'autre avec les onglets du bas.
 
