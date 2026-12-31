@@ -1,0 +1,23 @@
+CHIRURGIENS DE GARDE - prototype pour 2 à 4 téléphones
+
+JOUER SUR LE WI-FI DE LA MAISON
+1. Il faut Python sur le PC (tu l'as déjà si ton autre jeu roule dessus).
+2. Décompresse le dossier, puis double-clique « Lancer le jeu.bat ».
+   Si Windows demande la permission pour le réseau, accepte (réseau privé).
+3. Une adresse s'affiche, comme http://192.168.0.12:8000
+   Ouvre-la dans Chrome ou Safari sur chaque téléphone, sur le même Wi-Fi.
+4. Un joueur touche « Créer une partie », l'autre tape le code de 4 lettres.
+
+LES QUATRE POSTES
+- Chirurgien : opère, sans savoir quoi faire.
+- Instrumentiste (Outils) : lave les outils et passe le bon.
+- Anesthésiste : garde le patient endormi, mais pas trop.
+- Interne (Manuel) : lit le manuel mal traduit et la radio.
+À deux, on saute d'un poste libre à l'autre avec les onglets du bas.
+
+LE SECRET : ne montrez jamais votre écran. Parlez fort.
+
+DOSSIER
+jeu/moteur.js  les règles et tous les textes
+jeu/jeu.js     l'affichage et les gestes
+serveur.py     le relais entre les téléphones
