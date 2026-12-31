@@ -330,9 +330,10 @@ function marque(g,z){
  if(!g||!z||!z.length)return '';
  const[a,b]=z.length>1?z:[z[0],z[0]], seg=a[0]!==b[0]||a[1]!==b[1];
  const pt=(p,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}"/>`;
- if(seg){const u=[(b[0]-a[0]),(b[1]-a[1])],L=Math.hypot(...u),n=[-u[1]/L*3.2,u[0]/L*3.2];
-  if(g==='couture'){let d='';for(let i=0;i<=8;i++){const t=i/8,x=a[0]+u[0]*t,y=a[1]+u[1]*t,s=i%2?1:-1;d+=`M${x-n[0]*s} ${y-n[1]*s}L${x+n[0]*s} ${y+n[1]*s}`}
-   return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" class="bat"/><path d="${d}"/>`}
+ if(seg){const u=[(b[0]-a[0]),(b[1]-a[1])],L=Math.hypot(...u),n=[-u[1]/L*3.1,u[0]/L*3.1];
+  if(g==='couture'){const N=9;let d=`M${a[0]+n[0]*.8} ${a[1]+n[1]*.8}`;
+   for(let i=1;i<=N;i++){const t=i/N,s=i%2?-1:1;d+=`L${a[0]+u[0]*t+n[0]*s*.8} ${a[1]+u[1]*t+n[1]*s*.8}`}
+   return `<path class="guide" d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/><path d="${d}"/>`+pt(a,1.6)+pt(b,1.6)}
   return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}"/>`+pt(a,2)+pt(b,2)}
  const c=a, R=g==='frotte'?8:6.5;
  let s=`<circle cx="${c[0]}" cy="${c[1]}" r="${R}"${g==='frotte'?' class="bat"':''}/>`;
